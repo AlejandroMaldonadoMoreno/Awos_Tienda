@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { ShoppingBag, Loader, AlertCircle, Plus, X } from 'lucide-react';
+import 'leaflet/dist/leaflet.css';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 
 const Productos = () => {
   const navigate = useNavigate();
@@ -10,7 +12,7 @@ const Productos = () => {
   const [error, setError] = useState(null);
   const [formularioVisible, setFormularioVisible] = useState(false);
   const [nuevoProducto, setNuevoProducto] = useState({
-    nombre: '', precio: '', stock: '', imagen_url: '', categoria_id: 1, youtube_id: ''
+    nombre: '', precio: '', stock: '', imagen_url: '', categoria_id: 1, youtube_id: '', latitud: '', longitud: ''
   });
 
   useEffect(() => {
@@ -31,17 +33,17 @@ const Productos = () => {
     cargarProductos();
   }, [navigate]);
 
-  const handleCrear = async (e) => {
-    e.preventDefault();
-    try {
-      const data = await api.post('/productos', nuevoProducto);
-      setProductos([...productos, data.producto]);
-      setFormularioVisible(false);
-      setNuevoProducto({ nombre: '', precio: '', stock: '', imagen_url: '', categoria_id: 1, youtube_id: '' });
-    } catch (err) {
-      alert("Error al crear el producto");
-    }
-  };
+    const handleCrear = async (e) => {
+        e.preventDefault();
+        try {
+            const data = await api.post('/productos', nuevoProducto);
+            setProductos([...productos, data.producto]);
+            setFormularioVisible(false);
+            setNuevoProducto({ nombre: '', precio: '', stock: '', imagen_url: '', categoria_id: 1, youtube_id: '', latitud: '', longitud: '' });
+        } catch (err) {
+            alert("Error al crear el producto");
+        }
+    };
 
   if (loading) return <div className="flex justify-center items-center h-64"><Loader className="animate-spin text-blue-600" size={48} /></div>;
   if (error) return <div className="bg-red-100 text-red-700 p-4 rounded-lg flex items-center gap-2"><AlertCircle /> {error}</div>;
@@ -64,6 +66,13 @@ const Productos = () => {
           <input type="number" placeholder="Stock" className="p-2 border rounded" value={nuevoProducto.stock} onChange={e => setNuevoProducto({...nuevoProducto, stock: e.target.value})} />
           <input type="text" placeholder="URL Imagen" className="p-2 border rounded" value={nuevoProducto.imagen_url} onChange={e => setNuevoProducto({...nuevoProducto, imagen_url: e.target.value})} />
           <input type="text" placeholder="ID YouTube (Ej: dQw4w9WgXcQ)" className="p-2 border rounded col-span-2" value={nuevoProducto.youtube_id} onChange={e => setNuevoProducto({...nuevoProducto, youtube_id: e.target.value})} />
+
+          <input type="number" step="0.000001" placeholder="Latitud " className="p-2 border rounded" value={nuevoProducto.latitud} onChange={e => setNuevoProducto({ ...nuevoProducto, latitud: e.target.value })}/>
+          <input type="number" step="0.000001" placeholder="Longitud " className="p-2 border rounded"
+            value={nuevoProducto.longitud}
+            onChange={e => setNuevoProducto({ ...nuevoProducto, longitud: e.target.value })}
+          />
+
           <button type="submit" className="col-span-2 bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-bold">Guardar Producto</button>
         </form>
       )}
@@ -89,6 +98,31 @@ const Productos = () => {
                 <span className="text-xs text-slate-400">Stock: {prod.stock}</span>
               </div>
             </div>
+
+              {/* Seccion mapa*/}
+
+              <div className="h-48 w-full border-t border-slate-100 z-0 relative">
+                  <MapContainer
+                  center={[prod.latitud || 20.5457304, prod.longitud || -100.283493]}
+                  zoom={13}
+                  style={{ height: "100%", width: "100%", zIndex: 0 }}
+                  >
+                      {/* Este es el servidor de tiles de OpenStreetMap que nos regala los mapas gartis */}
+
+                      <TileLayer
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      attribution='&copy; OpenStreetMap'
+                      />
+
+                      <Marker position={[prod.latitud || 20.5457304, prod.longitud || -100.283493]}>
+                          <Popup>
+                            Ubicación de: <br/> <strong>{prod.nombre}</strong>
+                          </Popup>
+                      </Marker>
+                  </MapContainer>
+
+
+              </div>
           </div>
         ))}
       </div>

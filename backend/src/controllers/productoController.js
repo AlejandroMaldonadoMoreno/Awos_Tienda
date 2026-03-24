@@ -2,7 +2,7 @@ const pool = require('../config/db');
 
 const getProductos = async (req, res) => {
     try {
-        const query = `SELECT * FROM productos ORDER BY id ASC`;
+        const query = `SELECT * FROM productos ORDER BY id_producto ASC`;
         const response = await pool.query(query);
         res.json(response.rows);
     } catch (error) {
@@ -10,21 +10,25 @@ const getProductos = async (req, res) => {
     }
 };
 
-const crearProducto = async (req, res) => {0
-    const { nombre, precio, stock, descripcion, imagen_url, categoria_id, youtube_id } = req.body;
+const crearProducto = async (req, res) => {
+    const { nombre, precio, stock, descripcion, imagen_url, id_categoria, youtube_id, latitud, longitud } = req.body;
 
     try {
-        if (!nombre || !precio || !categoria_id) {
+        if (!nombre || !precio || !id_categoria) {
             return res.status(400).json({ msg: "Nombre, precio y categoría son obligatorios" });
         }
 
+        if(latitud && longitud === undefined) {
+            return res.status(400).json({ msg: "Si se proporciona latitud, también se debe proporcionar longitud y latitud" });
+        }
+
         const query = `
-            INSERT INTO productos (nombre, precio, stock, descripcion, imagen_url, categoria_id, youtube_id)
-            VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *
+            INSERT INTO productos (nombre, precio, stock, descripcion, imagen_url, id_categoria, youtube_id, latitud, longitud)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8,$9) RETURNING *
         `;
 
         const response = await pool.query(query, [
-            nombre, precio, stock || 0, descripcion || '', imagen_url || '', categoria_id, youtube_id || null
+            nombre, precio, stock || 0, descripcion || '', imagen_url || '', id_categoria, youtube_id || null, latitud || 20.5457304, longitud || -100.283493
         ]);
 
         res.status(201).json({
