@@ -1,5 +1,4 @@
-const API_URL = "http://localhost:4000/api";
-
+const API_URL = "https://backendawos.onrender.com/api";
 export const api = {
   get: async (endpoint) => {
     const token = localStorage.getItem('token');
